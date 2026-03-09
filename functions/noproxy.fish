@@ -1,3 +1,13 @@
 function noproxy -d "Clear all proxy environment variables"
-  __proxy.set -e
+  if contains -- -s $argv; or contains -- --session $argv
+    set -l envars http_proxy HTTP_PROXY \
+      https_proxy HTTPS_PROXY \
+      ftp_proxy FTP_PROXY \
+      all_proxy ALL_PROXY
+    for envar in $envars
+      set -e $envar
+    end
+  else
+    __proxy.set -e
+  end
 end

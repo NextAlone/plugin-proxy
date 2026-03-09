@@ -1,4 +1,9 @@
 function proxy -d "Setup proxy environment variables"
+  set -l session_only false
+  if contains -- -s $argv; or contains -- --session $argv
+    set session_only true
+  end
+
   if not set -q proxy_host
     echo "Error: You must set proxy_host to your proxy hostname:port in config.fish"
     echo "You may also set proxy_user to your username"
@@ -26,9 +31,17 @@ function proxy -d "Setup proxy environment variables"
     # URL encode password
     set -l encpass (string escape --style=url "$pass")
 
-    __proxy.set "http://$user:$encpass@$proxy_host"
+    if test $session_only = true
+      __proxy.set --session "http://$user:$encpass@$proxy_host"
+    else
+      __proxy.set "http://$user:$encpass@$proxy_host"
+    end
   else
-    __proxy.set "http://$proxy_host"
+    if test $session_only = true
+      __proxy.set --session "http://$proxy_host"
+    else
+      __proxy.set "http://$proxy_host"
+    end
   end
 end
 
